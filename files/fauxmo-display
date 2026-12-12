@@ -1,0 +1,25 @@
+#!/bin/sh
+# Switch a Wayland output on/off, or report its state (exit 0 == on).
+# Usage: fauxmo-display on|off|state OUTPUT
+set -eu
+action="$1"
+output="$2"
+
+case "$action" in
+  on | off)
+    exec wlr-randr --output "$output" --"$action"
+    ;;
+  state)
+    # Only look at the named output: labwc adds an enabled headless
+    # NOOP output when every real output is off.
+    wlr-randr | awk -v out="$output" '
+      $1 == out    { inside = 1; next }
+      /^[^ ]/      { inside = 0 }
+      inside && /^  Enabled: yes/ { on = 1 }
+      END          { exit !on }'
+    ;;
+  *)
+    echo "usage: $0 on|off|state OUTPUT" >&2
+    exit 2
+    ;;
+esac

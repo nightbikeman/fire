@@ -9,14 +9,15 @@
     fauxmo_venv: /opt/fauxmo
     fauxmo_config_dir: /etc/fauxmo
     fauxmo_ip_address: auto
+    fauxmo_verbosity: "-v"   # -vvv for debug logging
     # Check with `ls /run/user/$(id -u)` on carrot while logged in to the desktop
     fauxmo_wayland_display: wayland-0
     fauxmo_devices:
       - name: fire
         port: 49915
-        on_cmd: "bash -c 'DISPLAY=:0.0 wlr-randr --output HDMI-A-1 --on'"
-        off_cmd: "bash -c 'DISPLAY=:0.0 wlr-randr --output HDMI-A-1 --off'"
-        state_cmd: "bash -c 'wlr-randr | grep \"Enabled: yes\"'"
+        on_cmd: /usr/local/bin/fauxmo-display on HDMI-A-1
+        off_cmd: /usr/local/bin/fauxmo-display off HDMI-A-1
+        state_cmd: /usr/local/bin/fauxmo-display state HDMI-A-1
 
   tasks:
     - name: Install system packages
@@ -43,6 +44,14 @@
         virtualenv: "{{ fauxmo_venv }}"
         virtualenv_command: python3 -m venv
       notify: Restart fauxmo
+
+    - name: Install display control helper
+      ansible.builtin.copy:
+        src: fauxmo-display
+        dest: /usr/local/bin/fauxmo-display
+        owner: root
+        group: root
+        mode: "0755"
 
     - name: Create config directory
       ansible.builtin.file:

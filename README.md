@@ -8,6 +8,7 @@ Ansible playbook that installs [fauxmo](https://github.com/n8henrie/fauxmo) on
 
 - virtualenv: `/opt/fauxmo` (built on the host, not stored in git)
 - config: `/etc/fauxmo/config.json`, generated from `fauxmo_devices` in `playbook.yml`
+- `/usr/local/bin/fauxmo-display on|off|state OUTPUT` switches/queries the screen via `wlr-randr`
 - service: `fauxmo.service`, runs as `steve`
 
-Logs: `journalctl -u fauxmo -f`
+Logs: `journalctl -u fauxmo -f` (debug: `ansible-playbook playbook.yml -e fauxmo_verbosity=-vvv`)

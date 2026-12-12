@@ -11,7 +11,7 @@ WorkingDirectory={{ fauxmo_config_dir }}
 # wlr-randr needs to reach the user's Wayland session
 Environment=XDG_RUNTIME_DIR=/run/user/{{ fauxmo_uid }}
 Environment=WAYLAND_DISPLAY={{ fauxmo_wayland_display }}
-ExecStart={{ fauxmo_venv }}/bin/fauxmo -c {{ fauxmo_config_dir }}/config.json -v
+ExecStart={{ fauxmo_venv }}/bin/fauxmo -c {{ fauxmo_config_dir }}/config.json {{ fauxmo_verbosity }}
 Restart=on-failure
 RestartSec=10s
 
