@@ -1,0 +1,85 @@
+---
+- name: Install fauxmo
+  hosts: fauxmo
+  become: true
+
+  vars:
+    fauxmo_version: "0.8.0"
+    fauxmo_user: steve
+    fauxmo_venv: /opt/fauxmo
+    fauxmo_config_dir: /etc/fauxmo
+    fauxmo_ip_address: auto
+    # Check with `ls /run/user/$(id -u)` on carrot while logged in to the desktop
+    fauxmo_wayland_display: wayland-0
+    fauxmo_devices:
+      - name: fire
+        port: 49915
+        on_cmd: "bash -c 'DISPLAY=:0.0 wlr-randr --output HDMI-A-1 --on'"
+        off_cmd: "bash -c 'DISPLAY=:0.0 wlr-randr --output HDMI-A-1 --off'"
+        state_cmd: "bash -c 'wlr-randr | grep \"Enabled: yes\"'"
+
+  tasks:
+    - name: Install system packages
+      ansible.builtin.apt:
+        name:
+          - python3-venv
+          - wlr-randr
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Look up fauxmo user
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ fauxmo_user }}"
+
+    - name: Set fauxmo uid
+      ansible.builtin.set_fact:
+        fauxmo_uid: "{{ getent_passwd[fauxmo_user][1] }}"
+
+    - name: Install fauxmo into virtualenv
+      ansible.builtin.pip:
+        name: "fauxmo=={{ fauxmo_version }}"
+        virtualenv: "{{ fauxmo_venv }}"
+        virtualenv_command: python3 -m venv
+      notify: Restart fauxmo
+
+    - name: Create config directory
+      ansible.builtin.file:
+        path: "{{ fauxmo_config_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write fauxmo config
+      ansible.builtin.template:
+        src: config.json.j2
+        dest: "{{ fauxmo_config_dir }}/config.json"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart fauxmo
+
+    - name: Install systemd unit
+      ansible.builtin.template:
+        src: fauxmo.service.j2
+        dest: /etc/systemd/system/fauxmo.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart fauxmo
+
+    - name: Enable and start fauxmo
+      ansible.builtin.systemd_service:
+        name: fauxmo
+        enabled: true
+        state: started
+        daemon_reload: true
+
+  handlers:
+    - name: Restart fauxmo
+      ansible.builtin.systemd_service:
+        name: fauxmo
+        state: restarted
+        daemon_reload: true

@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Fauxmo (emulated WeMo devices for Alexa)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ fauxmo_user }}
+WorkingDirectory={{ fauxmo_config_dir }}
+# wlr-randr needs to reach the user's Wayland session
+Environment=XDG_RUNTIME_DIR=/run/user/{{ fauxmo_uid }}
+Environment=WAYLAND_DISPLAY={{ fauxmo_wayland_display }}
+ExecStart={{ fauxmo_venv }}/bin/fauxmo -c {{ fauxmo_config_dir }}/config.json -v
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

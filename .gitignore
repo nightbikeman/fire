@@ -1,0 +1,12 @@
+# Local virtualenvs - the playbook builds the venv on the target
+vecho/
+venv/
+.venv/
+
+# Python build/cache
+__pycache__/
+*.py[cod]
+
+# Ansible
+*.retry
+.vault_pass*

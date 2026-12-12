@@ -1,0 +1,9 @@
+{{ {
+  "FAUXMO": {"ip_address": fauxmo_ip_address},
+  "PLUGINS": {
+    "CommandLinePlugin": {
+      "path": fauxmo_venv ~ "/lib/python" ~ ansible_facts.python.version.major ~ "." ~ ansible_facts.python.version.minor ~ "/site-packages/fauxmo/plugins/commandlineplugin.py",
+      "DEVICES": fauxmo_devices
+    }
+  }
+} | to_nice_json }}
